@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>Lifts</title>
+<style>
+:root{--bg:#000000;--card:#0d1218;--line:#1e2a36;--txt:#c7d5e0;--mut:#8f98a0;--acc:#66c0f4;--bad:#e5604a;--ok:#5ba32b;--okb:#2f5f1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#000000}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--txt);font:16px/1.4 system-ui,sans-serif}
+#app{max-width:560px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:22px;margin:0 0 12px}
+h2{font-size:17px;margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.sp{justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.card.done{border-color:var(--okb);opacity:.45}
+button{background:var(--line);color:var(--txt);border:0;border-radius:10px;padding:10px 14px;font-size:15px}
+button.pri{background:var(--acc);color:#0e1b2a;font-weight:600}
+button.del{background:transparent;color:var(--bad)}
+button.lnk{background:transparent;color:var(--mut);padding:10px 0}
+button.sm{padding:8px 11px}
+input,textarea{width:100%;background:var(--bg);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;font-family:inherit}
+textarea{resize:vertical;min-height:80px;margin-top:4px}
+label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
+.mut{color:var(--mut);font-size:14px}
+.item{cursor:pointer}
+.confirm{background:var(--card);border:1px solid var(--bad);border-radius:12px;padding:12px;margin-bottom:12px}
+.chk{width:34px;height:34px;min-width:34px;border-radius:50%;border:2px solid var(--mut);background:transparent;padding:0;font-size:15px;font-weight:600;line-height:1;color:var(--mut)}
+.chk.on{background:var(--ok);border-color:var(--ok);color:#0e1b2a;font-size:18px}
+.dots{display:flex;gap:6px;margin:8px 0}
+.dot{width:100%;height:8px;border-radius:4px;background:var(--line)}
+.dot.on{background:var(--ok)}
+.badge{display:inline-block;background:var(--acc);color:#0e1b2a;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:8px;vertical-align:middle}
+.stepper button{width:36px;padding:8px 0}
+.stepper span{min-width:20px;text-align:center}
+.divider{display:flex;align-items:center;gap:10px;margin:2px 0 14px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.srow{display:grid;grid-template-columns:34px minmax(0,1fr) 14px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.srow label{margin:0}
+.srow.t .fld{opacity:.5}
+.srow.f .fld{border-color:#7f2d2d}
+.swipe{position:relative;overflow:hidden;border-radius:10px;margin-bottom:8px;padding:1px}
+.swbg{position:absolute;inset:0;background:#3d1c1c;color:var(--bad);display:flex;align-items:center;justify-content:flex-end;padding-right:16px;opacity:0;transition:opacity .1s}
+.swipe .srow{position:relative;background:var(--bg);margin-bottom:0;touch-action:pan-y}
+.swipe .card{position:relative;margin-bottom:0;touch-action:pan-y}
+.swipe.swa{padding:1px;margin:-1px -1px 11px;border-radius:13px}
+.swipe .card.done{opacity:1}
+.swipe .card.done>*{opacity:.45}
+.swipe .card.done.hc>*{opacity:.8}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:#1e2a36;color:var(--txt);border-radius:12px;padding:10px 16px;display:flex;gap:16px;align-items:center;z-index:20;box-shadow:0 4px 14px rgba(0,0,0,.5)}
+.toast button{background:transparent;color:var(--acc);padding:0;font-weight:600}
+.chk.fail{background:var(--bad);border-color:var(--bad);color:#0e1b2a;font-size:17px}
+.fld{display:flex;align-items:center;min-width:0;margin:0;padding:0 12px;font-size:16px;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.fld:focus-within{border-color:var(--mut)}
+button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:400;cursor:pointer}
+.fld b{font-weight:400}
+.fld span{margin-left:6px}
+.wheels{position:relative;display:flex;justify-content:center;gap:6px;margin:14px 0 4px}
+.wheel{height:220px;width:92px;overflow-y:scroll;scroll-snap-type:y mandatory;padding:88px 0;scrollbar-width:none;overscroll-behavior:contain;text-align:center}
+.wheel::-webkit-scrollbar{display:none}
+.wi{height:44px;line-height:44px;font-size:20px;color:var(--mut);scroll-snap-align:center;cursor:pointer}
+.wi.sel{color:var(--txt);font-weight:600}
+.band{position:absolute;left:0;right:0;top:88px;height:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(102,192,244,.10);pointer-events:none}
+.wunit{align-self:center;color:var(--mut);margin-left:6px;min-width:36px}
+.pkin{margin:14px 0 4px;font-size:28px;text-align:center;padding:14px}
+.undo{display:inline-flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:transparent;border:1px solid var(--acc);color:var(--acc);font-weight:500;font-size:14px}
+.undo svg{width:18px;height:18px}
+.fld input{border:0;background:transparent;border-radius:0;padding:10px 0;min-width:0}
+.fld.kg input{width:5ch}
+.fld.rp input{width:3.5ch}
+.fld span{color:var(--mut);font-size:13px;margin-left:4px;pointer-events:none}
+.fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;background:var(--acc);color:#0e1b2a;padding:0;box-shadow:0 4px 14px rgba(0,0,0,.5);z-index:5}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:16px;z-index:10}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:560px}
+.fab::before,.fab::after{content:"";position:absolute;left:50%;top:50%;background:#0e1b2a;border-radius:2px;transform:translate(-50%,-50%)}
+.fab::before{width:22px;height:3px}
+.fab::after{width:3px;height:22px}
+.ibtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;color:var(--mut)}
+.ibtn.bad{color:var(--bad)}
+.ibtn.ring{border:2px solid var(--mut)}
+.ibtn.on{background:var(--acc);border:2px solid var(--acc);color:#0e1b2a}
+.fab.inline{position:relative;right:auto;bottom:auto;display:block;margin:4px auto 0;width:48px;height:48px;box-shadow:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const KEY='lifts-v1';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const dstr=d=>d.toLocaleDateString('en-CA');
+const today=()=>dstr(new Date());
+const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
+const row=(w='',r='')=>({id:uid(),weight:w,reps:r,doneOn:''});
+const blank=()=>({id:uid(),name:'',note:'',rows:[row()]});
+const ex=(name,w,r,n,note='')=>({id:uid(),name,note,rows:Array.from({length:n},()=>row(w,r))});
+const copyEx=q=>({...q,id:uid(),rows:q.rows.map(r=>({...r,id:uid(),doneOn:''}))});
+const fresh=()=>({target:4,sets:['Upper','Lower','Push','Pull','Legs'].map(n=>({id:uid(),name:n,done:[],exercises:[]}))});
+const mig=d=>{d.sets.forEach(s=>s.exercises.forEach(e=>{
+  if(!Array.isArray(e.rows)){
+    const n=Math.max(1,parseInt(e.sets)||1);
+    e.rows=Array.from({length:n},()=>row(e.weight||'',e.reps||''));
+    delete e.weight;delete e.reps;delete e.sets;
+  }
+}))};
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))}catch{db=null}
+if(!db||!Array.isArray(db.sets))db=fresh();
+mig(db);
+db.target=db.target||4;
+let view={name:'list',id:null,aid:null};
+let pending=null;
+let adding=false;
+const svg=p=>`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const IC={copy:svg('<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>'),trash:svg('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>'),check:svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),back:svg('<path d="M15 5l-7 7 7 7"/>')};
+const root=document.getElementById('app');
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>db.sets.find(s=>s.id===view.id);
+const curAct=()=>{const s=cur();return s&&s.exercises.find(x=>x.id===view.aid)};
+const fd=d=>{const t=new Date(d+'T00:00');return t.toLocaleDateString('en-AU',{weekday:'short'})+' - '+t.toLocaleDateString('en-AU',{day:'numeric',month:'short'});};
+
+function weekStart(){
+  const d=new Date();
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return dstr(d);
+}
+const last=s=>(s.done||[]).reduce((m,d)=>d>m?d:m,'');
+const doneWeek=s=>(s.done||[]).some(d=>d>=weekStart());
+function nextUp(){
+  const arr=db.sets.map((s,i)=>({s,i,l:last(s)}));
+  const pool=arr.filter(x=>!doneWeek(x.s));
+  return (pool.length?pool:arr).sort((a,b)=>a.l.localeCompare(b.l)||a.i-b.i)[0]?.s;
+}
+function toggleWeek(s){
+  s.done=s.done||[];
+  const ws=weekStart();
+  s.done=doneWeek(s)?s.done.filter(d=>d<ws):[...s.done,today()].slice(-60);
+}
+const tickedRow=r=>r.doneOn===today();
+const failedRow=r=>tickedRow(r)&&!!r.fail;
+function syncDone(s){
+  if(!s)return;
+  const t=today();
+  const all=s.exercises.length>0&&s.exercises.every(e=>e.rows.length>0&&e.rows.every(tickedRow));
+  s.done=s.done||[];
+  if(all&&!s.done.includes(t)){s.done.push(t);s.autoOn=t;}
+  else if(!all&&s.autoOn===t&&s.done.includes(t)){s.done=s.done.filter(d=>d!==t);s.autoOn='';}
+}
+const summary=e=>{
+  const r=e.rows;
+  if(!r.length)return 'No sets';
+  const w=new Set(r.map(x=>x.weight)),p=new Set(r.map(x=>x.reps));
+  if(w.size===1&&p.size===1){const a=r[0];return `${r.length} × ${a.reps||'?'}${a.weight?' @ '+esc(a.weight)+' kg':''}`;}
+  return `${r.length} set${r.length===1?'':'s'}`;
+};
+
+const CH=svg('<path d="M6 9l6 6 6-6"/>');
+function homeCard(s,o){
+  const l=last(s),dw=doneWeek(s);
+  const arrows=o.arrows?`<button class="sm" data-act="sup" data-id="${s.id}" ${o.first?'disabled style="opacity:.3"':''}>↑</button><button class="sm" data-act="sdown" data-id="${s.id}" ${o.end?'disabled style="opacity:.3"':''}>↓</button>`:'';
+  return `<div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${dw?'done hc':''}" data-act="open" data-id="${s.id}" data-sw="set" data-row="${s.id}">
+        <div class="row">
+          <button class="chk ${dw?'on':''}" data-act="tick" data-id="${s.id}" aria-label="${dw?'Mark not done':'Mark done'}">${dw?'✓':''}</button>
+          <div style="flex:1">
+            <div><h2 style="display:inline">${esc(s.name||'Untitled')}</h2></div>
+            <div class="mut">${l?'Last done '+fd(l):'Not done yet'}</div>
+          </div>
+          <span class="mut">${s.exercises.length} exercise${s.exercises.length===1?'':'s'}</span>
+          ${arrows}
+        </div>
+      </div></div>`;
+}
+
+function renderList(){
+  const done=db.sets.filter(doneWeek);
+  const pending=db.sets.filter(s=>!doneWeek(s));
+  const count=done.length;
+  const remaining=Math.max(0,db.target-count);
+  const pendHtml=pending.map((s,i)=>
+    (i===remaining?'<div class="divider"><span>Next week</span></div>':'')
+    +homeCard(s,{badge:i===0&&remaining>0,arrows:true,first:i===0,end:i===pending.length-1})
+  ).join('');
+  const doneHtml=done.length?`<div class="row sp item" data-act="toggledone" style="margin:18px 0 10px;padding:6px 2px"><h2 style="color:var(--ok)">Completed - This Week</h2><span class="mut" style="display:inline-flex;transform:rotate(${db.showDone?0:-90}deg)">${CH}</span></div>${db.showDone?done.map(s=>homeCard(s,{})).join(''):''}`:'';
+  root.innerHTML=`
+    <div class="row sp"><h1>My Workout</h1>${undoBtn()}</div>
+    <div class="card">
+      <div class="row sp">
+        <h2>This week: ${count} of ${db.target}</h2>
+        <div class="row stepper"><label style="margin:0">Target</label><button data-act="tm">−</button><span>${db.target}</span><button data-act="tp">+</button></div>
+      </div>
+      <div class="dots">${Array.from({length:db.target},(_,i)=>`<div class="dot ${i<count?'on':''}"></div>`).join('')}</div>
+    </div>
+    ${pendHtml}
+    ${doneHtml}
+    <div class="row" style="margin-top:28px"><button class="lnk" data-act="export">Export backup</button><button class="lnk" data-act="import">Import backup</button></div>
+    ${adding?`<div class="overlay"><div class="modal"><label>New workout set</label><input id="nname" placeholder="e.g. Arms, Deload, Full body" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:flex-end"><button data-act="addcancel">Cancel</button><button class="pri" data-act="create">Create</button></div></div></div>`:''}
+    <button class="fab" data-act="add" aria-label="New workout set"></button>`;
+}
+
+function renderDetail(){
+  const s=cur();
+  if(!s){view={name:'list'};return renderList();}
+  const n=s.exercises.length;
+  const bar=pending==='set'
+    ?`<div class="confirm"><div style="margin-bottom:8px">Delete this workout set?</div><div class="row"><button class="del" data-act="dels-yes">Delete</button><button data-act="cancel">Cancel</button></div></div>`
+    :'';
+  const l=last(s),dw=doneWeek(s);
+  root.innerHTML=`
+    <div class="row sp"><button class="ibtn" data-act="back" aria-label="Back" title="Back">${IC.back}</button>
+      <div class="row">${undoBtn()}<button class="ibtn" data-act="dup" aria-label="Duplicate set" title="Duplicate set">${IC.copy}</button><button class="ibtn bad" data-act="dels" aria-label="Delete set" title="Delete set">${IC.trash}</button></div></div>
+    ${bar}
+    <label>Set name</label>
+    <input id="sname" value="${esc(s.name)}" style="font-size:20px;font-weight:600;margin-bottom:8px">
+    <div class="row" style="margin-bottom:${dw?'12px':'0'}">
+      <span class="mut"></span>
+      ${dw?'<span style="color:var(--ok);font-weight:600">✓ Completed</span>':''}
+    </div>
+    ${s.exercises.map((e,i)=>{
+      const t=e.rows.filter(tickedRow).length;
+      return `
+      <div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${e.rows.length&&t===e.rows.length?'done':''}" data-act="openact" data-id="${e.id}" data-sw="act" data-row="${e.id}">
+        <div class="row">
+          <div style="flex:1">
+            <h2>${esc(e.name||'Untitled activity')}</h2>
+            <div class="mut">${summary(e)}${e.note?' · has note':''}</div>
+          </div>
+          <span class="mut">${t}/${e.rows.length}</span>
+          <button class="sm" data-act="up" data-id="${e.id}" ${i===0?'disabled style="opacity:.3"':''}>↑</button>
+          <button class="sm" data-act="down" data-id="${e.id}" ${i===n-1?'disabled style="opacity:.3"':''}>↓</button>
+        </div>
+      </div></div>`}).join('')}
+    <button class="fab inline" data-act="adde" aria-label="Add activity" title="Add activity"></button>`;
+}
+
+function renderAct(){
+  const s=cur(),x=curAct();
+  if(!s||!x){view={name:'detail',id:view.id};return renderDetail();}
+  const bar=pending==='act'
+    ?`<div class="confirm"><div style="margin-bottom:8px">Delete this activity?</div><div class="row"><button class="del" data-act="delact-yes">Delete</button><button data-act="cancel">Cancel</button></div></div>`
+    :'';
+  root.innerHTML=`
+    <div class="row sp"><button class="lnk" data-act="backset">‹ ${esc(s.name||'Set')}</button>
+      <div class="row">${undoBtn()}<button class="ibtn bad" data-act="delact" aria-label="Delete activity" title="Delete activity">${IC.trash}</button></div></div>
+    ${bar}
+    <label>Activity</label>
+    <input id="aname" value="${esc(x.name)}" placeholder="e.g. Bench press" style="font-size:20px;font-weight:600;margin-bottom:12px">
+    
+    ${x.rows.map((r,i)=>`
+      <div class="swipe"><div class="swbg">${IC.trash}</div><div class="srow ${failedRow(r)?'f':tickedRow(r)?'t':''}" data-sw="row" data-row="${r.id}">
+        <button class="chk ${failedRow(r)?'fail':tickedRow(r)?'on':''}" data-act="stick" data-id="${r.id}" aria-label="Set ${i+1}: ${failedRow(r)?'failed':tickedRow(r)?'done':'not done'}">${failedRow(r)?'✕':tickedRow(r)?'✓':i+1}</button>
+        <button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>
+        <span class="mut" style="text-align:center">×</span>
+        <button class="fld rp" data-act="pick" data-r="${r.id}" data-f="reps" aria-label="Reps"><b>${r.reps!==''?esc(r.reps):'–'}</b><span>reps</span></button>
+        
+      </div></div>`).join('')}
+    <div style="height:8px"></div>
+    <label>Notes</label>
+    <textarea id="anote" placeholder="Failed sets, things to work on">${esc(x.note)}</textarea>
+    <button class="fab inline" data-act="addrow" aria-label="Add set" title="Add set" style="margin-top:20px"></button>`;
+}
+
+const render=()=>view.name==='list'?renderList():view.name==='act'?renderAct():renderDetail();
+
+const KB=svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>');
+function selFor(f,s){
+  if(f==='weight'){
+    let v=parseFloat(String(s).replace(',','.'));if(!(v>=0))v=0;
+    v=Math.min(300,Math.round(v*4)/4);
+    const w=Math.floor(v);
+    return [w,Math.round((v-w)*4)];
+  }
+  let v=parseInt(s,10);if(!(v>=0))v=0;
+  return [Math.min(60,v)];
+}
+function toggleType(){
+  const ov=document.getElementById('picker');if(!ov||!pk)return;
+  const wh=ov.querySelector('.wheels');
+  let inp=document.getElementById('pkinput');
+  if(!pk.typed){
+    const cur=pk.f==='weight'?String(+(pk.cols[0].sel+pk.cols[1].sel*0.25).toFixed(2)):String(pk.cols[0].sel);
+    wh.style.display='none';
+    inp=document.createElement('input');
+    inp.id='pkinput';inp.className='pkin';
+    inp.setAttribute('inputmode',pk.f==='weight'?'decimal':'numeric');
+    inp.placeholder=pk.f==='weight'?'kg':'reps';
+    inp.value=cur;
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter')closePicker();});
+    wh.after(inp);
+    pk.typed=true;
+    inp.focus();inp.select();
+  }else{
+    const s=selFor(pk.f,inp?inp.value:'');
+    pk.cols.forEach((c,i)=>{c.sel=s[i];});
+    if(inp)inp.remove();
+    wh.style.display='flex';
+    wh.querySelectorAll('.wheel').forEach((el,i)=>{
+      el.scrollTop=pk.cols[i].sel*44;
+      [...el.children].forEach((ch,n)=>ch.classList.toggle('sel',n===pk.cols[i].sel));
+    });
+    pk.typed=false;
+  }
+}
+function setField(rowId,f,val){
+  const x=curAct();if(!x)return;
+  const r=x.rows.find(q=>q.id===rowId);if(!r)return;
+  const old=r[f];r[f]=val;
+  const i=x.rows.indexOf(r);
+  
+  save();render();
+}
+let pk=null;
+function closePicker(){
+  if(!pk)return;
+  const {rowId,f,cols}=pk;
+  const inp=document.getElementById('pkinput');
+  let val;
+  if(pk.typed&&inp){
+    const raw=inp.value.trim().replace(',','.');
+    if(f==='weight'){const n=parseFloat(raw);val=isNaN(n)?'':String(n);}
+    else{const n=parseInt(raw,10);val=isNaN(n)?'':String(n);}
+  }else{
+    val=f==='weight'?String(+(cols[0].sel+cols[1].sel*0.25).toFixed(2)):String(cols[0].sel);
+  }
+  const ov=document.getElementById('picker');if(ov)ov.remove();
+  pk=null;
+  setField(rowId,f,val);
+}
+function openPicker(rowId,f){
+  const x=curAct();if(!x)return;
+  const r=x.rows.find(q=>q.id===rowId);if(!r)return;
+  const H=44;
+  let cols,unit;
+  if(f==='weight'){
+    let v=parseFloat(r.weight);if(!(v>=0))v=0;
+    v=Math.min(300,Math.round(v*4)/4);
+    const w=Math.floor(v),q=Math.round((v-w)*4);
+    cols=[{items:Array.from({length:301},(_,n)=>String(n)),sel:w},{items:['.00','.25','.50','.75'],sel:q}];
+    unit='kg';
+  }else{
+    let v=parseInt(r.reps,10);if(!(v>=0))v=0;
+    cols=[{items:Array.from({length:61},(_,n)=>String(n)),sel:Math.min(60,v)}];
+    unit='reps';
+  }
+  const ov=document.createElement('div');ov.className='overlay';ov.id='picker';
+  ov.innerHTML=`<div class="modal"><div class="row sp"><h2>Set ${x.rows.indexOf(r)+1} - ${f==='weight'?'Weight':'Reps'}</h2><div class="row"><button class="ibtn" data-pk="mode" aria-label="Type value" title="Type value">${KB}</button><button class="pri" data-pk="done">Done</button></div></div><div class="wheels">${cols.map((c,ci)=>`<div class="wheel" data-ci="${ci}">${c.items.map((t,n)=>`<div class="wi" data-n="${n}">${t}</div>`).join('')}</div>`).join('')}<span class="wunit">${unit}</span><div class="band"></div></div></div>`;
+  document.body.appendChild(ov);
+  pk={rowId,f,cols};
+  ov.querySelectorAll('.wheel').forEach((el,ci)=>{
+    const c=cols[ci];
+    const mark=()=>{[...el.children].forEach((ch,n)=>ch.classList.toggle('sel',n===c.sel));};
+    el.scrollTop=c.sel*H;mark();
+    el.addEventListener('scroll',()=>{
+      const n=Math.max(0,Math.min(c.items.length-1,Math.round(el.scrollTop/H)));
+      if(n!==c.sel){c.sel=n;mark();}
+    });
+    el.addEventListener('click',e=>{const it=e.target.closest('.wi');if(it)el.scrollTo({top:+it.dataset.n*H,behavior:'smooth'});});
+  });
+  ov.addEventListener('click',e=>{if(e.target.closest('[data-pk="mode"]')){toggleType();return;}if(e.target===ov||e.target.closest('[data-pk="done"]'))closePicker();});
+}
+
+const UNDO=svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>');
+const undoBtn=()=>(db.trash&&db.trash.length)?`<button class="undo" data-act="undo" aria-label="Undo last delete" title="Undo last delete (${db.trash.length})">${UNDO}<span>Undo</span></button>`:'';
+function trashPush(e,msg){
+  db.trash=db.trash||[];
+  db.trash.push(e);
+  if(db.trash.length>20)db.trash.shift();
+  save();render();
+  toast(msg,undoLast);
+}
+function undoLast(){
+  const e=(db.trash||[]).pop();
+  if(!e)return;
+  if(e.k==='set'){
+    db.sets.splice(Math.min(e.i,db.sets.length),0,e.item);
+  }else{
+    const st=db.sets.find(q=>q.id===e.sid);
+    if(st){
+      if(e.k==='act'){st.exercises.splice(Math.min(e.i,st.exercises.length),0,e.item);syncDone(st);}
+      else{const ax=st.exercises.find(q=>q.id===e.aid);if(ax){ax.rows.splice(Math.min(e.i,ax.rows.length),0,e.item);syncDone(st);}}
+    }
+  }
+  save();render();
+}
+let swiped=false,drag=null,toastT=null,undo=null;
+function toast(msg,fn){
+  clearTimeout(toastT);
+  const old=document.getElementById('toast');if(old)old.remove();
+  undo=fn;
+  const d=document.createElement('div');d.className='toast';d.id='toast';
+  d.innerHTML=`<span>${msg}</span><button data-undo="1">Undo</button>`;
+  document.body.appendChild(d);
+  toastT=setTimeout(()=>{d.remove();undo=null;},5000);
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-undo]')&&undo){
+    const fn=undo;undo=null;clearTimeout(toastT);
+    const t=document.getElementById('toast');if(t)t.remove();
+    fn();
+  }
+});
+root.addEventListener('pointerdown',e=>{
+  const row=e.target.closest('.swipe [data-sw]');
+  if(!row||e.button>0)return;
+  drag={row,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId};
+});
+root.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.on){
+    if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){
+      drag.on=true;
+      drag.row.style.transition='none';
+      drag.row.style.userSelect='none';
+      const bg=drag.row.parentElement.querySelector('.swbg');if(bg)bg.style.opacity='1';
+      try{drag.row.setPointerCapture(e.pointerId)}catch{}
+      const a=document.activeElement;if(a&&a.blur)a.blur();
+    }else if(Math.abs(dy)>10){drag=null;return;}
+    else return;
+  }
+  drag.dx=Math.min(0,dx);
+  drag.row.style.transform=`translateX(${drag.dx}px)`;
+});
+const endDrag=e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const d=drag;drag=null;
+  if(!d.on)return;
+  swiped=true;setTimeout(()=>{swiped=false},60);
+  d.row.style.transition='transform .15s';
+  const w=d.row.offsetWidth;
+  if(d.dx<-Math.min(110,w*0.4)){
+    d.row.style.transform=`translateX(-${w}px)`;
+    const id=d.row.dataset.row;
+    if(d.row.dataset.sw==='set'){
+      setTimeout(()=>{
+        const i=db.sets.findIndex(q=>q.id===id);if(i<0)return;
+        const removed=db.sets.splice(i,1)[0];
+        save();render();
+        trashPush({k:'set',i,item:removed},'Workout set removed');
+      },150);
+      return;
+    }
+    if(d.row.dataset.sw==='act'){
+      setTimeout(()=>{
+        const s=cur();if(!s)return;
+        const i=s.exercises.findIndex(q=>q.id===id);if(i<0)return;
+        const removed=s.exercises.splice(i,1)[0];
+        const sid=s.id;
+        syncDone(s);save();render();
+        trashPush({k:'act',sid,i,item:removed},'Activity removed');
+      },150);
+      return;
+    }
+    setTimeout(()=>{
+      const s=cur(),x=curAct();if(!s||!x)return;
+      const i=x.rows.findIndex(q=>q.id===id);if(i<0)return;
+      const removed=x.rows.splice(i,1)[0];
+      const sid=s.id,aid=x.id;
+      syncDone(s);save();render();
+      trashPush({k:'row',sid,aid,i,item:removed},'Set removed');
+    },150);
+  }else{d.row.style.transform='';const bg=d.row.parentElement.querySelector('.swbg');if(bg)setTimeout(()=>{bg.style.opacity='0'},150);}
+};
+root.addEventListener('pointerup',endDrag);
+root.addEventListener('pointercancel',endDrag);
+root.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false;}},true);
+root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nname'){const b=root.querySelector('[data-act="create"]');if(b)b.click();}});
+
+root.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches('input[data-r]'))setTimeout(()=>e.target.select(),0);});
+root.addEventListener('input',e=>{
+  const t=e.target,s=cur();
+  if(!s)return;
+  if(t.id==='sname'){s.name=t.value;save();return;}
+  const x=curAct();
+  if(!x)return;
+  if(t.id==='aname'){x.name=t.value;save();return;}
+  if(t.id==='anote'){x.note=t.value;save();return;}
+  if(t.dataset.r){const r=x.rows.find(q=>q.id===t.dataset.r);if(r){
+    const f=t.dataset.f,old=r[f];r[f]=t.value;
+    const i=x.rows.indexOf(r);
+    x.rows.slice(i+1).forEach(q=>{if(!tickedRow(q)&&q[f]===old){q[f]=t.value;const inp=root.querySelector(`input[data-r="${q.id}"][data-f="${f}"]`);if(inp)inp.value=t.value;}});
+    save();}}
+});
+
+root.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');
+  if(!el||el.disabled)return;
+  const a=el.dataset.act,s=cur(),x=curAct();
+  if(a==='open'){view={name:'detail',id:el.dataset.id};pending=null;render();}
+  else if(a==='back'){view={name:'list'};pending=null;render();}
+  else if(a==='backset'){view={name:'detail',id:view.id};pending=null;render();}
+  else if(a==='openact'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();}
+  else if(a==='tick'){toggleWeek(db.sets.find(q=>q.id===el.dataset.id));save();render();}
+  else if(a==='undo'){undoLast();}
+  else if(a==='pick'){openPicker(el.dataset.r,el.dataset.f);}
+  else if(a==='sup'||a==='sdown'){
+    const pend=db.sets.filter(q=>!doneWeek(q));
+    const pi=pend.findIndex(q=>q.id===el.dataset.id),pj=a==='sup'?pi-1:pi+1;
+    if(pi>=0&&pj>=0&&pj<pend.length){
+      const i=db.sets.indexOf(pend[pi]),j=db.sets.indexOf(pend[pj]);
+      [db.sets[i],db.sets[j]]=[db.sets[j],db.sets[i]];save();render();
+    }
+  }
+  else if(a==='toggledone'){db.showDone=!db.showDone;save();render();}
+  else if(a==='tm'){db.target=Math.max(1,db.target-1);save();render();}
+  else if(a==='tp'){db.target=Math.min(7,db.target+1);save();render();}
+  else if(a==='add'){adding=true;render();const i=document.getElementById('nname');if(i)i.focus();}
+  else if(a==='addcancel'){adding=false;render();}
+  else if(a==='create'){
+    const inp=document.getElementById('nname');
+    const name=inp.value.trim();
+    if(!name){inp.focus();return;}
+    const ns={id:uid(),name,done:[],exercises:[]};
+    adding=false;db.sets.push(ns);save();view={name:'detail',id:ns.id};render();
+  }
+  else if(a==='adde'){
+    const nx=blank();s.exercises.push(nx);syncDone(s);save();
+    view={name:'act',id:s.id,aid:nx.id};render();
+    const i=document.getElementById('aname');if(i)i.focus();
+  }
+  else if(a==='up'||a==='down'){
+    const i=s.exercises.findIndex(q=>q.id===el.dataset.id),j=a==='up'?i-1:i+1;
+    if(j>=0&&j<s.exercises.length){[s.exercises[i],s.exercises[j]]=[s.exercises[j],s.exercises[i]];save();render();}
+  }
+  else if(a==='stick'){const r=x.rows.find(q=>q.id===el.dataset.id);if(r){if(!tickedRow(r)){r.doneOn=today();r.fail=false;}else if(!r.fail){r.fail=true;}else{r.doneOn='';r.fail=false;}syncDone(s);save();render();}}
+  else if(a==='addrow'){const l=x.rows[x.rows.length-1];x.rows.push(row(l?l.weight:'',l?l.reps:''));syncDone(s);save();render();}
+  else if(a==='delrow'){x.rows.pop();syncDone(s);save();render();}
+  else if(a==='delact'){pending='act';render();}
+  else if(a==='delact-yes'){const i=s.exercises.findIndex(q=>q.id===x.id);const removed=s.exercises.splice(i,1)[0];const sid=s.id;syncDone(s);save();pending=null;view={name:'detail',id:s.id};render();trashPush({k:'act',sid,i,item:removed},'Activity removed');}
+  else if(a==='dup'){
+    const ns={id:uid(),name:(s.name||'Untitled')+' copy',done:[],exercises:s.exercises.map(copyEx)};
+    db.sets.push(ns);save();view={name:'detail',id:ns.id};render();
+  }
+  else if(a==='dels'){pending='set';render();}
+  else if(a==='cancel'){pending=null;render();}
+  else if(a==='dels-yes'){const i=db.sets.findIndex(q=>q.id===s.id);const removed=db.sets.splice(i,1)[0];save();pending=null;view={name:'list'};render();trashPush({k:'set',i,item:removed},'Workout set removed');}
+  else if(a==='export'){
+    const b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+    const l=document.createElement('a');l.href=URL.createObjectURL(b);
+    l.download=`lifts-${dstr(new Date())}.json`;l.click();
+    setTimeout(()=>URL.revokeObjectURL(l.href),2000);
+  }
+  else if(a==='import'){
+    const i=document.createElement('input');i.type='file';i.accept='application/json,.json';
+    i.onchange=async()=>{
+      try{
+        const d=JSON.parse(await i.files[0].text());
+        if(!Array.isArray(d.sets))throw 0;
+        if(confirm('Replace current data with this backup?')){mig(d);d.target=d.target||4;db=d;save();view={name:'list'};render();}
+      }catch{alert('That file is not a valid backup.');}
+    };
+    i.click();
+  }
+});
+
+render();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
