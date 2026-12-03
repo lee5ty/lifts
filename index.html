@@ -41,7 +41,7 @@ label{display:block;font-size:12px;color:var(--mut);margin-bottom:4px}
 .stepper span{min-width:20px;text-align:center}
 .divider{display:flex;align-items:center;gap:10px;margin:2px 0 14px;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.srow{display:grid;grid-template-columns:34px minmax(0,1fr) 14px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.srow{display:grid;grid-template-columns:44px minmax(0,1fr) 16px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:10px}
 .srow label{margin:0}
 .srow.t .fld{opacity:.5}
 .srow.f .fld{border-color:#7f2d2d}
@@ -69,8 +69,8 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 .band{position:absolute;left:0;right:0;top:88px;height:44px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:rgba(102,192,244,.10);pointer-events:none}
 .wunit{align-self:center;color:var(--mut);margin-left:6px;min-width:36px}
 .pkin{margin:14px 0 4px;font-size:28px;text-align:center;padding:14px}
-.undo{display:inline-flex;align-items:center;gap:6px;padding:7px 14px 7px 10px;border-radius:999px;background:transparent;border:1px solid var(--acc);color:var(--acc);font-weight:500;font-size:14px}
-.undo svg{width:18px;height:18px}
+.undo{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%;background:transparent;border:1px solid var(--acc);color:var(--acc)}
+.undo svg{width:22px;height:22px}
 .fld input{border:0;background:transparent;border-radius:0;padding:10px 0;min-width:0}
 .fld.kg input{width:5ch}
 .fld.rp input{width:3.5ch}
@@ -81,6 +81,32 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 .fab::before,.fab::after{content:"";position:absolute;left:50%;top:50%;background:#0e1b2a;border-radius:2px;transform:translate(-50%,-50%)}
 .fab::before{width:22px;height:3px}
 .fab::after{width:3px;height:22px}
+.fab.mid{right:auto;left:50%;transform:translateX(-50%)}
+.top{margin-bottom:12px}
+.ibtn.back{width:56px;height:56px;margin-left:-12px;color:var(--txt)}
+.ibtn.back svg{width:30px;height:30px}
+.ibtn.back.wide{width:auto;padding:0 18px 0 10px;gap:4px;font-size:19px;font-weight:500;border-radius:28px}
+.srow .chk{width:44px;height:44px;min-width:44px;font-size:18px}
+.srow .chk.on,.srow .chk.fail{font-size:21px}
+.srow button.fld{height:54px;font-size:21px;border-radius:10px}
+.srow .fld span{font-size:15px;margin-left:7px}
+.yd{display:inline-block;width:11px;height:11px;border-radius:50%;background:#f5c542;margin-right:9px;flex:none}
+.srow button.fld.ex{height:46px;font-size:19px;border-color:#6b560f;color:#f5c542}
+.srow .fld.ex span{color:#b89a2c}
+.chip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:transparent;border:1px solid #6b560f;color:#f5c542;font-size:14px;font-weight:500}
+.chip.on{background:#2a2208}
+h2.goal{color:#f5c542}
+.card:has(h2.goal){border-color:#6b560f}
+.card:has(h2.goal) .dot.on{background:#f5c542}
+.srow.xr{grid-template-columns:44px minmax(0,1fr) 66px 12px 74px;gap:8px}
+.srow.xr .fld{padding:0 9px}
+.srow.xr button.fld{font-size:19px}
+.srow.xr .fld span{font-size:13px;margin-left:5px}
+.srow.xr .fld.rp span{font-size:12px;margin-left:4px}
+.srow.xr>.mut{font-size:15px}
+.srow.xr button.fld.ex{height:54px;font-size:17px;padding:0 7px;border-color:#6b560f;color:#f5c542}
+.srow.xr .fld.ex .yd{width:9px;height:9px;margin-right:5px}
+.srow>.mut{font-size:18px}
 .ibtn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:transparent;color:var(--mut)}
 .ibtn.bad{color:var(--bad)}
 .ibtn.ring{border:2px solid var(--mut)}
@@ -96,7 +122,7 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const dstr=d=>d.toLocaleDateString('en-CA');
 const today=()=>dstr(new Date());
 const ago=n=>{const d=new Date();d.setDate(d.getDate()-n);return dstr(d)};
-const row=(w='',r='')=>({id:uid(),weight:w,reps:r,doneOn:''});
+const row=(w='',r='',e='')=>({id:uid(),weight:w,reps:r,extra:e,doneOn:''});
 const blank=()=>({id:uid(),name:'',note:'',rows:[row()]});
 const ex=(name,w,r,n,note='')=>({id:uid(),name,note,rows:Array.from({length:n},()=>row(w,r))});
 const copyEx=q=>({...q,id:uid(),rows:q.rows.map(r=>({...r,id:uid(),doneOn:''}))});
@@ -113,6 +139,7 @@ try{db=JSON.parse(localStorage.getItem(KEY))}catch{db=null}
 if(!db||!Array.isArray(db.sets))db=fresh();
 mig(db);
 db.target=db.target||4;
+db.trash=(db.trash||[]).filter(e=>e.t&&Date.now()-e.t<864e5);
 let view={name:'list',id:null,aid:null};
 let pending=null;
 let adding=false;
@@ -155,8 +182,8 @@ function syncDone(s){
 const summary=e=>{
   const r=e.rows;
   if(!r.length)return 'No sets';
-  const w=new Set(r.map(x=>x.weight)),p=new Set(r.map(x=>x.reps));
-  if(w.size===1&&p.size===1){const a=r[0];return `${r.length} × ${a.reps||'?'}${a.weight?' @ '+esc(a.weight)+' kg':''}`;}
+  const w=new Set(r.map(x=>x.weight)),p=new Set(r.map(x=>x.reps)),ex=new Set(r.map(x=>e.extra?(x.extra||''):''));
+  if(w.size===1&&p.size===1&&ex.size===1){const a=r[0];return `${r.length} × ${a.reps||'?'}${a.weight?' @ '+esc(a.weight)+' kg':''}${e.extra&&a.extra?' + '+esc(a.extra):''}`;}
   return `${r.length} set${r.length===1?'':'s'}`;
 };
 
@@ -191,7 +218,7 @@ function renderList(){
     <div class="row sp"><h1>My Workout</h1>${undoBtn()}</div>
     <div class="card">
       <div class="row sp">
-        <h2>This week: ${count} of ${db.target}</h2>
+        <h2 class="${count>=db.target?'goal':''}">This Week: ${count} of ${db.target}</h2>
         <div class="row stepper"><label style="margin:0">Target</label><button data-act="tm">−</button><span>${db.target}</span><button data-act="tp">+</button></div>
       </div>
       <div class="dots">${Array.from({length:db.target},(_,i)=>`<div class="dot ${i<count?'on':''}"></div>`).join('')}</div>
@@ -212,11 +239,10 @@ function renderDetail(){
     :'';
   const l=last(s),dw=doneWeek(s);
   root.innerHTML=`
-    <div class="row sp"><button class="ibtn" data-act="back" aria-label="Back" title="Back">${IC.back}</button>
+    <div class="row sp top"><button class="ibtn back" data-act="back" aria-label="Back" title="Back">${IC.back}</button>
       <div class="row">${undoBtn()}<button class="ibtn" data-act="dup" aria-label="Duplicate set" title="Duplicate set">${IC.copy}</button><button class="ibtn bad" data-act="dels" aria-label="Delete set" title="Delete set">${IC.trash}</button></div></div>
     ${bar}
-    <label>Set name</label>
-    <input id="sname" value="${esc(s.name)}" style="font-size:20px;font-weight:600;margin-bottom:8px">
+    <input id="sname" value="${esc(s.name)}" placeholder="Workout name" aria-label="Workout name" style="font-size:22px;font-weight:600;margin-bottom:12px">
     <div class="row" style="margin-bottom:${dw?'12px':'0'}">
       <span class="mut"></span>
       ${dw?'<span style="color:var(--ok);font-weight:600">✓ Completed</span>':''}
@@ -235,7 +261,7 @@ function renderDetail(){
           <button class="sm" data-act="down" data-id="${e.id}" ${i===n-1?'disabled style="opacity:.3"':''}>↓</button>
         </div>
       </div></div>`}).join('')}
-    <button class="fab inline" data-act="adde" aria-label="Add activity" title="Add activity"></button>`;
+    <button class="fab" data-act="adde" aria-label="Add activity" title="Add activity"></button>`;
 }
 
 function renderAct(){
@@ -245,16 +271,17 @@ function renderAct(){
     ?`<div class="confirm"><div style="margin-bottom:8px">Delete this activity?</div><div class="row"><button class="del" data-act="delact-yes">Delete</button><button data-act="cancel">Cancel</button></div></div>`
     :'';
   root.innerHTML=`
-    <div class="row sp"><button class="lnk" data-act="backset">‹ ${esc(s.name||'Set')}</button>
+    <div class="row sp top"><button class="ibtn back wide" data-act="backset" aria-label="Back">${IC.back}<span>${esc(s.name||'Set')}</span></button>
       <div class="row">${undoBtn()}<button class="ibtn bad" data-act="delact" aria-label="Delete activity" title="Delete activity">${IC.trash}</button></div></div>
     ${bar}
-    <label>Activity</label>
-    <input id="aname" value="${esc(x.name)}" placeholder="e.g. Bench press" style="font-size:20px;font-weight:600;margin-bottom:12px">
+    <input id="aname" value="${esc(x.name)}" placeholder="Activity name, e.g. Bench press" aria-label="Activity name" style="font-size:22px;font-weight:600;margin-bottom:10px">
+    <div class="row" style="margin-bottom:14px"><button class="chip ${x.extra?'on':''}" data-act="extra"><i class="yd"></i>${x.extra?'Extra weight on':'Add extra weight'}</button></div>
     
     ${x.rows.map((r,i)=>`
-      <div class="swipe"><div class="swbg">${IC.trash}</div><div class="srow ${failedRow(r)?'f':tickedRow(r)?'t':''}" data-sw="row" data-row="${r.id}">
+      <div class="swipe"><div class="swbg">${IC.trash}</div><div class="srow ${x.extra?'xr ':''}${failedRow(r)?'f':tickedRow(r)?'t':''}" data-sw="row" data-row="${r.id}">
         <button class="chk ${failedRow(r)?'fail':tickedRow(r)?'on':''}" data-act="stick" data-id="${r.id}" aria-label="Set ${i+1}: ${failedRow(r)?'failed':tickedRow(r)?'done':'not done'}">${failedRow(r)?'✕':tickedRow(r)?'✓':i+1}</button>
         <button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>
+        ${x.extra?`<button class="fld ex" data-act="pick" data-r="${r.id}" data-f="extra" aria-label="Extra weight"><i class="yd"></i><b>${r.extra?esc(r.extra):'–'}</b></button>`:''}
         <span class="mut" style="text-align:center">×</span>
         <button class="fld rp" data-act="pick" data-r="${r.id}" data-f="reps" aria-label="Reps"><b>${r.reps!==''?esc(r.reps):'–'}</b><span>reps</span></button>
         
@@ -262,16 +289,17 @@ function renderAct(){
     <div style="height:8px"></div>
     <label>Notes</label>
     <textarea id="anote" placeholder="Failed sets, things to work on">${esc(x.note)}</textarea>
-    <button class="fab inline" data-act="addrow" aria-label="Add set" title="Add set" style="margin-top:20px"></button>`;
+    <button class="fab inline" data-act="addrow" aria-label="Add set" title="Add set" style="width:56px;height:56px;margin-top:20px"></button>`;
 }
 
 const render=()=>view.name==='list'?renderList():view.name==='act'?renderAct():renderDetail();
 
 const KB=svg('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>');
 function selFor(f,s){
-  if(f==='weight'){
+  if(f!=='reps'){
+    const max=f==='extra'?30:300;
     let v=parseFloat(String(s).replace(',','.'));if(!(v>=0))v=0;
-    v=Math.min(300,Math.round(v*4)/4);
+    v=Math.min(max,Math.round(v*4)/4);
     const w=Math.floor(v);
     return [w,Math.round((v-w)*4)];
   }
@@ -283,12 +311,12 @@ function toggleType(){
   const wh=ov.querySelector('.wheels');
   let inp=document.getElementById('pkinput');
   if(!pk.typed){
-    const cur=pk.f==='weight'?String(+(pk.cols[0].sel+pk.cols[1].sel*0.25).toFixed(2)):String(pk.cols[0].sel);
+    const cur=pk.f!=='reps'?String(+(pk.cols[0].sel+pk.cols[1].sel*0.25).toFixed(2)):String(pk.cols[0].sel);
     wh.style.display='none';
     inp=document.createElement('input');
     inp.id='pkinput';inp.className='pkin';
-    inp.setAttribute('inputmode',pk.f==='weight'?'decimal':'numeric');
-    inp.placeholder=pk.f==='weight'?'kg':'reps';
+    inp.setAttribute('inputmode',pk.f!=='reps'?'decimal':'numeric');
+    inp.placeholder=pk.f!=='reps'?'kg':'reps';
     inp.value=cur;
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')closePicker();});
     wh.after(inp);
@@ -322,10 +350,10 @@ function closePicker(){
   let val;
   if(pk.typed&&inp){
     const raw=inp.value.trim().replace(',','.');
-    if(f==='weight'){const n=parseFloat(raw);val=isNaN(n)?'':String(n);}
+    if(f!=='reps'){const n=parseFloat(raw);val=isNaN(n)?'':String(n);}
     else{const n=parseInt(raw,10);val=isNaN(n)?'':String(n);}
   }else{
-    val=f==='weight'?String(+(cols[0].sel+cols[1].sel*0.25).toFixed(2)):String(cols[0].sel);
+    val=f!=='reps'?String(+(cols[0].sel+cols[1].sel*0.25).toFixed(2)):String(cols[0].sel);
   }
   const ov=document.getElementById('picker');if(ov)ov.remove();
   pk=null;
@@ -336,11 +364,12 @@ function openPicker(rowId,f){
   const r=x.rows.find(q=>q.id===rowId);if(!r)return;
   const H=44;
   let cols,unit;
-  if(f==='weight'){
-    let v=parseFloat(r.weight);if(!(v>=0))v=0;
-    v=Math.min(300,Math.round(v*4)/4);
+  if(f!=='reps'){
+    const max=f==='extra'?30:300;
+    let v=parseFloat(r[f]);if(!(v>=0))v=0;
+    v=Math.min(max,Math.round(v*4)/4);
     const w=Math.floor(v),q=Math.round((v-w)*4);
-    cols=[{items:Array.from({length:301},(_,n)=>String(n)),sel:w},{items:['.00','.25','.50','.75'],sel:q}];
+    cols=[{items:Array.from({length:max+1},(_,n)=>String(n)),sel:w},{items:['.00','.25','.50','.75'],sel:q}];
     unit='kg';
   }else{
     let v=parseInt(r.reps,10);if(!(v>=0))v=0;
@@ -348,7 +377,7 @@ function openPicker(rowId,f){
     unit='reps';
   }
   const ov=document.createElement('div');ov.className='overlay';ov.id='picker';
-  ov.innerHTML=`<div class="modal"><div class="row sp"><h2>Set ${x.rows.indexOf(r)+1} - ${f==='weight'?'Weight':'Reps'}</h2><div class="row"><button class="ibtn" data-pk="mode" aria-label="Type value" title="Type value">${KB}</button><button class="pri" data-pk="done">Done</button></div></div><div class="wheels">${cols.map((c,ci)=>`<div class="wheel" data-ci="${ci}">${c.items.map((t,n)=>`<div class="wi" data-n="${n}">${t}</div>`).join('')}</div>`).join('')}<span class="wunit">${unit}</span><div class="band"></div></div></div>`;
+  ov.innerHTML=`<div class="modal"><div class="row sp"><h2>Set ${x.rows.indexOf(r)+1} - ${f==='weight'?'Weight':f==='extra'?'Extra weight':'Reps'}</h2><div class="row"><button class="ibtn" data-pk="mode" aria-label="Type value" title="Type value">${KB}</button><button class="pri" data-pk="done">Done</button></div></div><div class="wheels">${cols.map((c,ci)=>`<div class="wheel" data-ci="${ci}">${c.items.map((t,n)=>`<div class="wi" data-n="${n}">${t}</div>`).join('')}</div>`).join('')}<span class="wunit">${unit}</span><div class="band"></div></div></div>`;
   document.body.appendChild(ov);
   pk={rowId,f,cols};
   ov.querySelectorAll('.wheel').forEach((el,ci)=>{
@@ -365,9 +394,10 @@ function openPicker(rowId,f){
 }
 
 const UNDO=svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>');
-const undoBtn=()=>(db.trash&&db.trash.length)?`<button class="undo" data-act="undo" aria-label="Undo last delete" title="Undo last delete (${db.trash.length})">${UNDO}<span>Undo</span></button>`:'';
+const undoBtn=()=>(db.trash&&db.trash.length)?`<button class="undo" data-act="undo" aria-label="Undo last delete" title="Undo last delete (${db.trash.length})">${UNDO}</button>`:'';
 function trashPush(e,msg){
   db.trash=db.trash||[];
+  e.t=Date.now();
   db.trash.push(e);
   if(db.trash.length>20)db.trash.shift();
   save();render();
@@ -496,6 +526,7 @@ root.addEventListener('click',e=>{
   else if(a==='backset'){view={name:'detail',id:view.id};pending=null;render();}
   else if(a==='openact'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();}
   else if(a==='tick'){toggleWeek(db.sets.find(q=>q.id===el.dataset.id));save();render();}
+  else if(a==='extra'){x.extra=!x.extra;save();render();}
   else if(a==='undo'){undoLast();}
   else if(a==='pick'){openPicker(el.dataset.r,el.dataset.f);}
   else if(a==='sup'||a==='sdown'){
@@ -528,7 +559,7 @@ root.addEventListener('click',e=>{
     if(j>=0&&j<s.exercises.length){[s.exercises[i],s.exercises[j]]=[s.exercises[j],s.exercises[i]];save();render();}
   }
   else if(a==='stick'){const r=x.rows.find(q=>q.id===el.dataset.id);if(r){if(!tickedRow(r)){r.doneOn=today();r.fail=false;}else if(!r.fail){r.fail=true;}else{r.doneOn='';r.fail=false;}syncDone(s);save();render();}}
-  else if(a==='addrow'){const l=x.rows[x.rows.length-1];x.rows.push(row(l?l.weight:'',l?l.reps:''));syncDone(s);save();render();}
+  else if(a==='addrow'){const l=x.rows[x.rows.length-1];x.rows.push(row(l?l.weight:'',l?l.reps:'',l?(l.extra||''):''));syncDone(s);save();render();}
   else if(a==='delrow'){x.rows.pop();syncDone(s);save();render();}
   else if(a==='delact'){pending='act';render();}
   else if(a==='delact-yes'){const i=s.exercises.findIndex(q=>q.id===x.id);const removed=s.exercises.splice(i,1)[0];const sid=s.id;syncDone(s);save();pending=null;view={name:'detail',id:s.id};render();trashPush({k:'act',sid,i,item:removed},'Activity removed');}
