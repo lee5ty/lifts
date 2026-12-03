@@ -95,6 +95,14 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 .srow .fld.ex span{color:#b89a2c}
 .chip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:transparent;border:1px solid #6b560f;color:#f5c542;font-size:14px;font-weight:500}
 .chip.on{background:#2a2208}
+.card.hl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:#0b1a28}
+.next{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--acc);border-radius:12px;color:var(--txt);text-align:left}
+.next.fin{border-color:var(--ok)}
+.nx-ar{display:inline-flex;transform:rotate(180deg);color:var(--acc)}
+.next.fin .nx-ar{color:var(--ok)}
+[data-drag]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.swipe.lift{z-index:8;box-shadow:0 12px 28px rgba(0,0,0,.85);transition:none}
+.swipe.lift [data-drag]{border-color:var(--acc)}
 h2.goal{color:#f5c542}
 .card:has(h2.goal){border-color:#6b560f}
 .card:has(h2.goal) .dot.on{background:#f5c542}
@@ -190,8 +198,8 @@ const summary=e=>{
 const CH=svg('<path d="M6 9l6 6 6-6"/>');
 function homeCard(s,o){
   const l=last(s),dw=doneWeek(s);
-  const arrows=o.arrows?`<button class="sm" data-act="sup" data-id="${s.id}" ${o.first?'disabled style="opacity:.3"':''}>↑</button><button class="sm" data-act="sdown" data-id="${s.id}" ${o.end?'disabled style="opacity:.3"':''}>↓</button>`:'';
-  return `<div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${dw?'done hc':''}" data-act="open" data-id="${s.id}" data-sw="set" data-row="${s.id}">
+  const arrows=o.arrows?``:'';
+  return `<div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${dw?'done hc':''}${o.badge?' hl':''}" data-act="open" data-id="${s.id}" data-sw="set" data-row="${s.id}"${o.arrows?' data-drag="p"':''}>
         <div class="row">
           <button class="chk ${dw?'on':''}" data-act="tick" data-id="${s.id}" aria-label="${dw?'Mark not done':'Mark done'}">${dw?'✓':''}</button>
           <div style="flex:1">
@@ -250,20 +258,44 @@ function renderDetail(){
     ${s.exercises.map((e,i)=>{
       const t=e.rows.filter(tickedRow).length;
       return `
-      <div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${e.rows.length&&t===e.rows.length?'done':''}" data-act="openact" data-id="${e.id}" data-sw="act" data-row="${e.id}">
+      <div class="swipe swa"><div class="swbg">${IC.trash}</div><div class="card item ${e.rows.length&&t===e.rows.length?'done':''}" data-act="openact" data-id="${e.id}" data-sw="act" data-row="${e.id}" data-drag="a">
         <div class="row">
           <div style="flex:1">
             <h2>${esc(e.name||'Untitled activity')}</h2>
             <div class="mut">${summary(e)}${e.note?' · has note':''}</div>
           </div>
           <span class="mut">${t}/${e.rows.length}</span>
-          <button class="sm" data-act="up" data-id="${e.id}" ${i===0?'disabled style="opacity:.3"':''}>↑</button>
-          <button class="sm" data-act="down" data-id="${e.id}" ${i===n-1?'disabled style="opacity:.3"':''}>↓</button>
+          
+          
         </div>
       </div></div>`}).join('')}
     <button class="fab" data-act="adde" aria-label="Add activity" title="Add activity"></button>`;
 }
 
+function exText(x){
+  const lines=[x.name||'Untitled activity'];
+  x.rows.forEach((r,i)=>{
+    const w=r.weight!==''?`${r.weight} kg${x.extra&&r.extra?' + '+r.extra+' kg':''}`:'';
+    const reps=r.reps!==''?`${r.reps} reps`:'';
+    lines.push(`${i+1}. ${[w,reps].filter(Boolean).join(' x ')||'-'}${failedRow(r)?' (failed)':''}`);
+  });
+  if(x.note)lines.push('Notes: '+x.note);
+  return lines.join('\n');
+}
+function copyText(t,btn){
+  const ok=()=>{if(btn){btn.innerHTML=IC.check;setTimeout(()=>{if(btn.isConnected)btn.innerHTML=IC.copy;},1200);}};
+  const fb=()=>{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch{}a.remove();};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb();
+}
+const exDone=e=>e.rows.length>0&&e.rows.every(tickedRow);
+function nextBanner(s,x){
+  if(!exDone(x))return '';
+  const i=s.exercises.indexOf(x);
+  const nx=s.exercises.slice(i+1).find(e=>!exDone(e))||s.exercises.slice(0,i).find(e=>!exDone(e));
+  const arrow=`<span class="nx-ar">${IC.back}</span>`;
+  if(nx)return `<button class="next" data-act="gonext" data-id="${nx.id}"><div style="flex:1;text-align:left"><div class="mut" style="font-size:12px">Next exercise</div><div style="font-size:19px;font-weight:600">${esc(nx.name||'Untitled activity')}</div><div class="mut">${summary(nx)}</div></div>${arrow}</button>`;
+  return `<button class="next fin" data-act="backset"><div style="flex:1;text-align:left"><div style="font-size:19px;font-weight:600">Workout complete</div><div class="mut">Back to ${esc(s.name||'workout')}</div></div>${arrow}</button>`;
+}
 function renderAct(){
   const s=cur(),x=curAct();
   if(!s||!x){view={name:'detail',id:view.id};return renderDetail();}
@@ -274,7 +306,7 @@ function renderAct(){
     <div class="row sp top"><button class="ibtn back wide" data-act="backset" aria-label="Back">${IC.back}<span>${esc(s.name||'Set')}</span></button>
       <div class="row">${undoBtn()}<button class="ibtn bad" data-act="delact" aria-label="Delete activity" title="Delete activity">${IC.trash}</button></div></div>
     ${bar}
-    <input id="aname" value="${esc(x.name)}" placeholder="Activity name, e.g. Bench press" aria-label="Activity name" style="font-size:22px;font-weight:600;margin-bottom:10px">
+    <div class="row" style="margin-bottom:10px"><input id="aname" value="${esc(x.name)}" placeholder="Activity name, e.g. Bench press" aria-label="Activity name" style="font-size:22px;font-weight:600;min-width:0"><button class="ibtn" data-act="copyex" aria-label="Copy exercise" title="Copy exercise">${IC.copy}</button></div>
     <div class="row" style="margin-bottom:14px"><button class="chip ${x.extra?'on':''}" data-act="extra"><i class="yd"></i>${x.extra?'Extra weight on':'Add extra weight'}</button></div>
     
     ${x.rows.map((r,i)=>`
@@ -286,6 +318,7 @@ function renderAct(){
         <button class="fld rp" data-act="pick" data-r="${r.id}" data-f="reps" aria-label="Reps"><b>${r.reps!==''?esc(r.reps):'–'}</b><span>reps</span></button>
         
       </div></div>`).join('')}
+    ${nextBanner(s,x)}
     <div style="height:8px"></div>
     <label>Notes</label>
     <textarea id="anote" placeholder="Failed sets, things to work on">${esc(x.note)}</textarea>
@@ -417,7 +450,7 @@ function undoLast(){
   }
   save();render();
 }
-let swiped=false,drag=null,toastT=null,undo=null;
+let swiped=false,drag=null,toastT=null,undo=null,reorder=null;
 function toast(msg,fn){
   clearTimeout(toastT);
   const old=document.getElementById('toast');if(old)old.remove();
@@ -434,23 +467,73 @@ document.addEventListener('click',e=>{
     fn();
   }
 });
+function startReorder(){
+  if(!drag||drag.on)return;
+  const row=drag.row,wrap=row.parentElement;
+  const r=wrap.getBoundingClientRect();
+  reorder={wrap,grp:row.dataset.drag,y:drag.y,grab:drag.y-r.top,raf:0};
+  drag.on=true;drag.mode='reorder';
+  try{row.setPointerCapture(drag.id)}catch{}
+  const a=document.activeElement;if(a&&a.blur)a.blur();
+  wrap.classList.add('lift');
+  try{if(navigator.vibrate)navigator.vibrate(18)}catch{}
+  const loop=()=>{if(!reorder)return;stepReorder();reorder.raf=requestAnimationFrame(loop);};
+  reorder.raf=requestAnimationFrame(loop);
+}
+function stepReorder(){
+  const R=reorder;if(!R)return;
+  const el=R.wrap;
+  if(R.y<90)window.scrollBy(0,-10);else if(R.y>window.innerHeight-90)window.scrollBy(0,10);
+  const place=()=>{
+    el.style.transform='none';
+    const lay=el.getBoundingClientRect().top;
+    el.style.transform=`translateY(${R.y-R.grab-lay}px) scale(1.02)`;
+  };
+  place();
+  const list=[...root.querySelectorAll(`.swipe.swa>[data-drag="${R.grp}"]`)].map(n=>n.parentElement);
+  const i=list.indexOf(el);
+  const r=el.getBoundingClientRect(),cy=r.top+r.height/2;
+  let moved=false;
+  if(i>=0&&i<list.length-1){const n=list[i+1].getBoundingClientRect();if(cy>n.top+n.height/2){list[i+1].after(el);moved=true;}}
+  if(!moved&&i>0){const p=list[i-1].getBoundingClientRect();if(cy<p.top+p.height/2){list[i-1].before(el);moved=true;}}
+  if(moved)place();
+}
+function finishReorder(){
+  const R=reorder;reorder=null;
+  if(!R)return;
+  cancelAnimationFrame(R.raf);
+  const ids=[...root.querySelectorAll(`.swipe.swa>[data-drag="${R.grp}"]`)].map(n=>n.dataset.row);
+  if(R.grp==='p'){
+    const slots=[];db.sets.forEach((s,i)=>{if(!doneWeek(s))slots.push(i);});
+    const by=Object.fromEntries(db.sets.map(s=>[s.id,s]));
+    if(slots.length===ids.length&&ids.every(id=>by[id]))slots.forEach((di,k)=>{db.sets[di]=by[ids[k]];});
+  }else if(R.grp==='a'){
+    const s=cur();
+    if(s){const by=Object.fromEntries(s.exercises.map(x=>[x.id,x]));
+      if(ids.length===s.exercises.length&&ids.every(id=>by[id]))s.exercises=ids.map(id=>by[id]);}
+  }
+  save();render();
+}
 root.addEventListener('pointerdown',e=>{
   const row=e.target.closest('.swipe [data-sw]');
   if(!row||e.button>0)return;
-  drag={row,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId};
+  drag={row,x:e.clientX,y:e.clientY,dx:0,on:false,id:e.pointerId,t:null,mode:''};
+  if(row.dataset.drag)drag.t=setTimeout(startReorder,380);
 });
 root.addEventListener('pointermove',e=>{
   if(!drag||e.pointerId!==drag.id)return;
+  if(reorder){reorder.y=e.clientY;return;}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.on){
     if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){
+      clearTimeout(drag.t);
       drag.on=true;
       drag.row.style.transition='none';
       drag.row.style.userSelect='none';
       const bg=drag.row.parentElement.querySelector('.swbg');if(bg)bg.style.opacity='1';
       try{drag.row.setPointerCapture(e.pointerId)}catch{}
       const a=document.activeElement;if(a&&a.blur)a.blur();
-    }else if(Math.abs(dy)>10){drag=null;return;}
+    }else if(Math.abs(dy)>8||Math.abs(dx)>10){clearTimeout(drag.t);drag=null;return;}
     else return;
   }
   drag.dx=Math.min(0,dx);
@@ -459,8 +542,10 @@ root.addEventListener('pointermove',e=>{
 const endDrag=e=>{
   if(!drag||e.pointerId!==drag.id)return;
   const d=drag;drag=null;
+  clearTimeout(d.t);
   if(!d.on)return;
   swiped=true;setTimeout(()=>{swiped=false},60);
+  if(d.mode==='reorder'){finishReorder();return;}
   d.row.style.transition='transform .15s';
   const w=d.row.offsetWidth;
   if(d.dx<-Math.min(110,w*0.4)){
@@ -498,6 +583,8 @@ const endDrag=e=>{
 };
 root.addEventListener('pointerup',endDrag);
 root.addEventListener('pointercancel',endDrag);
+root.addEventListener('touchmove',e=>{if(reorder&&e.cancelable)e.preventDefault();},{passive:false});
+root.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[data-drag]'))e.preventDefault();});
 root.addEventListener('click',e=>{if(swiped){e.stopPropagation();e.preventDefault();swiped=false;}},true);
 root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nname'){const b=root.querySelector('[data-act="create"]');if(b)b.click();}});
 
@@ -524,6 +611,8 @@ root.addEventListener('click',e=>{
   if(a==='open'){view={name:'detail',id:el.dataset.id};pending=null;render();}
   else if(a==='back'){view={name:'list'};pending=null;render();}
   else if(a==='backset'){view={name:'detail',id:view.id};pending=null;render();}
+  else if(a==='copyex'){copyText(exText(x),el);}
+  else if(a==='gonext'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();window.scrollTo(0,0);}
   else if(a==='openact'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();}
   else if(a==='tick'){toggleWeek(db.sets.find(q=>q.id===el.dataset.id));save();render();}
   else if(a==='extra'){x.extra=!x.extra;save();render();}
@@ -561,13 +650,13 @@ root.addEventListener('click',e=>{
   else if(a==='stick'){const r=x.rows.find(q=>q.id===el.dataset.id);if(r){if(!tickedRow(r)){r.doneOn=today();r.fail=false;}else if(!r.fail){r.fail=true;}else{r.doneOn='';r.fail=false;}syncDone(s);save();render();}}
   else if(a==='addrow'){const l=x.rows[x.rows.length-1];x.rows.push(row(l?l.weight:'',l?l.reps:'',l?(l.extra||''):''));syncDone(s);save();render();}
   else if(a==='delrow'){x.rows.pop();syncDone(s);save();render();}
-  else if(a==='delact'){pending='act';render();}
+  else if(a==='delact'){const i=s.exercises.findIndex(q=>q.id===x.id);const removed=s.exercises.splice(i,1)[0];const sid=s.id;syncDone(s);save();pending=null;view={name:'detail',id:s.id};render();trashPush({k:'act',sid,i,item:removed},'Activity removed');}
   else if(a==='delact-yes'){const i=s.exercises.findIndex(q=>q.id===x.id);const removed=s.exercises.splice(i,1)[0];const sid=s.id;syncDone(s);save();pending=null;view={name:'detail',id:s.id};render();trashPush({k:'act',sid,i,item:removed},'Activity removed');}
   else if(a==='dup'){
     const ns={id:uid(),name:(s.name||'Untitled')+' copy',done:[],exercises:s.exercises.map(copyEx)};
     db.sets.push(ns);save();view={name:'detail',id:ns.id};render();
   }
-  else if(a==='dels'){pending='set';render();}
+  else if(a==='dels'){const i=db.sets.findIndex(q=>q.id===s.id);const removed=db.sets.splice(i,1)[0];save();pending=null;view={name:'list'};render();trashPush({k:'set',i,item:removed},'Workout set removed');}
   else if(a==='cancel'){pending=null;render();}
   else if(a==='dels-yes'){const i=db.sets.findIndex(q=>q.id===s.id);const removed=db.sets.splice(i,1)[0];save();pending=null;view={name:'list'};render();trashPush({k:'set',i,item:removed},'Workout set removed');}
   else if(a==='export'){
