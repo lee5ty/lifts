@@ -103,7 +103,7 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 .splitbox{display:flex;align-items:stretch;height:54px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0;overflow:hidden}
 .splitbox button{background:transparent;border:0;border-radius:0;color:var(--txt);height:100%;padding:0 10px;display:flex;align-items:center;font-size:19px;min-width:0;cursor:pointer}
 .splitbox b{font-weight:400}
-.splitbox button.kg{flex:1.3 1 0;justify-content:flex-start}
+.splitbox button.kg{flex:0 0 auto;justify-content:flex-start}
 .splitbox button.kg span{color:var(--mut);font-size:13px;margin-left:5px}
 .splitbox .sep{width:1px;background:var(--line)}
 .splitbox button.ex{flex:1 1 0;color:#f5c542;gap:6px;justify-content:flex-start;background:#120f03}
@@ -329,7 +329,7 @@ function renderAct(){
     ${x.rows.map((r,i)=>`
       <div class="swipe"><div class="swbg">${IC.trash}</div><div class="srow ${x.extra?'xr ':''}${failedRow(r)?'f':tickedRow(r)?'t':''}" data-sw="row" data-row="${r.id}">
         <button class="chk ${failedRow(r)?'fail':tickedRow(r)?'on':''}" data-act="stick" data-id="${r.id}" aria-label="Set ${i+1}: ${failedRow(r)?'failed':tickedRow(r)?'done':'not done'}">${failedRow(r)?'✕':tickedRow(r)?'✓':i+1}</button>
-        ${x.extra?`<div class="splitbox"><button class="kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button><i class="sep"></i><button class="ex${r.extra?'':' empty'}" data-act="pick" data-r="${r.id}" data-f="extra" aria-label="Extra weight">${PLATE}<b>${r.extra?esc(r.extra):'–'}</b></button></div>`:`<button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>`}
+        ${x.extra?`<div class="splitbox"><button class="kg" style="flex:0 0 calc(${Math.max(2,...x.rows.map(q=>String(q.weight||'').length))}ch + 46px)" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button><i class="sep"></i><button class="ex${r.extra?'':' empty'}" data-act="pick" data-r="${r.id}" data-f="extra" aria-label="Extra weight">${PLATE}<b>${r.extra?esc(r.extra):'–'}</b></button></div>`:`<button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>`}
         <span class="mut" style="text-align:center">×</span>
         <button class="fld rp" data-act="pick" data-r="${r.id}" data-f="reps" aria-label="Reps"><b>${r.reps!==''?esc(r.reps):'–'}</b><span>reps</span></button>
         
