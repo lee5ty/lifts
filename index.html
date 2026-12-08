@@ -95,6 +95,22 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 .srow .fld.ex span{color:#b89a2c}
 .chip{display:inline-flex;align-items:center;padding:9px 14px;border-radius:999px;background:transparent;border:1px solid #6b560f;color:#f5c542;font-size:14px;font-weight:500}
 .chip.on{background:#2a2208}
+.ibtn.xw{color:#f5c542;border:1px solid #6b560f;opacity:.65}
+.ibtn{flex:none}
+.ibtn.xw.on{background:#2a2208;border:1px solid #f5c542;color:#f5c542;opacity:1}
+.ibtn.xw svg{width:22px;height:22px}
+.chip svg{width:16px;height:16px;margin-right:7px}
+.splitbox{display:flex;align-items:stretch;height:54px;border:1px solid var(--line);border-radius:10px;background:var(--bg);min-width:0;overflow:hidden}
+.splitbox button{background:transparent;border:0;border-radius:0;color:var(--txt);height:100%;padding:0 10px;display:flex;align-items:center;font-size:19px;min-width:0;cursor:pointer}
+.splitbox b{font-weight:400}
+.splitbox button.kg{flex:1;justify-content:flex-start}
+.splitbox button.kg span{color:var(--mut);font-size:13px;margin-left:5px}
+.splitbox .sep{width:1px;background:var(--line)}
+.splitbox button.ex{color:#f5c542;gap:6px;min-width:76px;justify-content:flex-start;background:#120f03}
+.splitbox button.ex.empty{opacity:.55}
+.splitbox svg{width:19px;height:19px;flex:none}
+.srow.t .splitbox{opacity:.5}
+.srow.f .splitbox{border-color:#7f2d2d}
 .card.hl{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc);background:#0b1a28}
 .next{display:flex;align-items:center;gap:12px;width:100%;margin:6px 0 4px;padding:14px 16px;background:var(--card);border:1px solid var(--acc);border-radius:12px;color:var(--txt);text-align:left}
 .next.fin{border-color:var(--ok)}
@@ -106,7 +122,7 @@ button.fld{height:41px;justify-content:flex-start;text-align:left;font-weight:40
 h2.goal{color:#f5c542}
 .card:has(h2.goal){border-color:#6b560f}
 .card:has(h2.goal) .dot.on{background:#f5c542}
-.srow.xr{grid-template-columns:44px minmax(0,1fr) 66px 12px 74px;gap:8px}
+.srow.xr{grid-template-columns:44px minmax(0,1fr) 14px 80px;gap:8px}
 .srow.xr .fld{padding:0 9px}
 .srow.xr button.fld{font-size:19px}
 .srow.xr .fld span{font-size:13px;margin-left:5px}
@@ -233,7 +249,7 @@ function renderList(){
     </div>
     ${pendHtml}
     ${doneHtml}
-    <div class="row" style="margin-top:28px"><button class="lnk" data-act="export">Export backup</button><button class="lnk" data-act="import">Import backup</button></div>
+    <div style="margin-top:28px;display:flex;flex-direction:column;align-items:flex-start"><button class="lnk" data-act="export" style="padding:12px 0">Export backup</button><button class="lnk" data-act="import" style="padding:12px 0">Import backup</button></div>
     ${adding?`<div class="overlay"><div class="modal"><label>New workout set</label><input id="nname" placeholder="e.g. Arms, Deload, Full body" autocomplete="off"><div class="row" style="margin-top:12px;justify-content:flex-end"><button data-act="addcancel">Cancel</button><button class="pri" data-act="create">Create</button></div></div></div>`:''}
     <button class="fab" data-act="add" aria-label="New workout set"></button>`;
 }
@@ -272,6 +288,7 @@ function renderDetail(){
     <button class="fab" data-act="adde" aria-label="Add activity" title="Add activity"></button>`;
 }
 
+const PLATE=svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>');
 function exText(x){
   const lines=[x.name||'Untitled activity'];
   x.rows.forEach((r,i)=>{
@@ -306,14 +323,13 @@ function renderAct(){
     <div class="row sp top"><button class="ibtn back wide" data-act="backset" aria-label="Back">${IC.back}<span>${esc(s.name||'Set')}</span></button>
       <div class="row">${undoBtn()}<button class="ibtn bad" data-act="delact" aria-label="Delete activity" title="Delete activity">${IC.trash}</button></div></div>
     ${bar}
-    <div class="row" style="margin-bottom:10px"><input id="aname" value="${esc(x.name)}" placeholder="Activity name, e.g. Bench press" aria-label="Activity name" style="font-size:22px;font-weight:600;min-width:0"><button class="ibtn" data-act="copyex" aria-label="Copy exercise" title="Copy exercise">${IC.copy}</button></div>
-    <div class="row" style="margin-bottom:14px"><button class="chip ${x.extra?'on':''}" data-act="extra"><i class="yd"></i>${x.extra?'Extra weight on':'Add extra weight'}</button></div>
+    <div class="row" style="margin-bottom:14px"><input id="aname" value="${esc(x.name)}" placeholder="Activity name, e.g. Bench press" aria-label="Activity name" style="font-size:22px;font-weight:600;min-width:0"><button class="ibtn" data-act="copyex" aria-label="Copy exercise name" title="Copy exercise name">${IC.copy}</button><button class="ibtn xw ${x.extra?'on':''}" data-act="extra" aria-label="Extra weight ${x.extra?'on':'off'}" title="${x.extra?'Extra weight on (tap to turn off)':'Add extra weight'}">${PLATE}</button></div>
+    
     
     ${x.rows.map((r,i)=>`
       <div class="swipe"><div class="swbg">${IC.trash}</div><div class="srow ${x.extra?'xr ':''}${failedRow(r)?'f':tickedRow(r)?'t':''}" data-sw="row" data-row="${r.id}">
         <button class="chk ${failedRow(r)?'fail':tickedRow(r)?'on':''}" data-act="stick" data-id="${r.id}" aria-label="Set ${i+1}: ${failedRow(r)?'failed':tickedRow(r)?'done':'not done'}">${failedRow(r)?'✕':tickedRow(r)?'✓':i+1}</button>
-        <button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>
-        ${x.extra?`<button class="fld ex" data-act="pick" data-r="${r.id}" data-f="extra" aria-label="Extra weight"><i class="yd"></i><b>${r.extra?esc(r.extra):'–'}</b></button>`:''}
+        ${x.extra?`<div class="splitbox"><button class="kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button><i class="sep"></i><button class="ex${r.extra?'':' empty'}" data-act="pick" data-r="${r.id}" data-f="extra" aria-label="Extra weight">${PLATE}<b>${r.extra?esc(r.extra):'–'}</b></button></div>`:`<button class="fld kg" data-act="pick" data-r="${r.id}" data-f="weight" aria-label="Weight"><b>${r.weight!==''?esc(r.weight):'–'}</b><span>kg</span></button>`}
         <span class="mut" style="text-align:center">×</span>
         <button class="fld rp" data-act="pick" data-r="${r.id}" data-f="reps" aria-label="Reps"><b>${r.reps!==''?esc(r.reps):'–'}</b><span>reps</span></button>
         
@@ -611,7 +627,7 @@ root.addEventListener('click',e=>{
   if(a==='open'){view={name:'detail',id:el.dataset.id};pending=null;render();}
   else if(a==='back'){view={name:'list'};pending=null;render();}
   else if(a==='backset'){view={name:'detail',id:view.id};pending=null;render();}
-  else if(a==='copyex'){copyText(exText(x),el);}
+  else if(a==='copyex'){copyText(x.name||'',el);}
   else if(a==='gonext'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();window.scrollTo(0,0);}
   else if(a==='openact'){view={name:'act',id:view.id,aid:el.dataset.id};pending=null;render();}
   else if(a==='tick'){toggleWeek(db.sets.find(q=>q.id===el.dataset.id));save();render();}
